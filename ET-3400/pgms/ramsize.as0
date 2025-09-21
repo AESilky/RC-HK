@@ -1,0 +1,39 @@
+; Program for the ET-3400 to determine the size of the on-board RAM
+;
+; This writes an incrementing byte pattern to ram and reads it back. After
+; each write it reads it back to make sure the write succeeded. It also
+; checks the byte at 0000 to make sure the write didn't wrap around.
+;
+; Entry:
+;        RAMTST: To test starting at the STRAM location.
+;        RAMTST1:    
+;
+; Copyright 2025, AESilky
+;
+	ORG     $0000
+
+	FCB     $55
+
+RAMTST  LDX     $STRAM          START OF RAM TO TEST
+RAMTST1 CLR     B
+NEXT    INC     B
+	STAB	0,X             STORE VALUE IN TEST LOC
+	LDAA	0,X             READ TEST LOC
+	CBA                     CHECK
+	BNE     PIXD
+	LDAA	(0)             CHECK THAT LOC 0 IS UNCHANGED
+	CMPA	#$55
+	BNE	PIXD
+	INX                     NEXT TEST LOCATION
+	JMP     NEXT
+
+	** PRINT ADDR IN IX AND STOP
+PIXD    STX     (ADDR)          SAVE THE FAILED LOCATION
+	LDX     $ADDR           POINT IX TO STORAGE FOR PRINTING
+	JSR     REDIS           POINT TO LEFT-MOST DIGIT
+	LDAB	$2              DISPLAY 2 BYTES
+	JSR	DSPLAY
+HOLD	JMP	HOLD		SPIN HERE, USER WILL HIT RESET
+STRAM	ORG	$		LOCATION TO SAVE RAM END ADDR
+
+
